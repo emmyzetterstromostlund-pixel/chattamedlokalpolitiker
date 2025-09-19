@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatta med en politiker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+        :root {
+            --phone-bg: #fff;
+            --keyboard-bg: #D1D5DB;
+            --main-blue: #007AFF;
+        }
+
+        /* Bakgrundsbild */
+        #experience-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background-image: url('https://live.staticflickr.com/65535/54747068905_19a22df2aa_c.jpg');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            color: #fff;
+        }
+
+        #start-experience-btn {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            background: linear-gradient(45deg, #4285F4, #9B59B6, #F4B400, #DB4437);
+            background-size: 400% 400%;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 130px;
+            height: 130px;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            animation: pulse-start-btn 3s infinite ease-in-out, gradient-animation 10s ease infinite;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            z-index: 10;
+        }
+
+        @keyframes gradient-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        @keyframes pulse-start-btn {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 25px rgba(255, 255, 255, 0);
+            }
+        }
+
+        /* --- Start/Karusell-vyn --- */
+        #carousel-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            position: absolute;
+        }
+
+        /* Ny design och positionering för pilarna */
+        #carousel-nav {
+            display: flex;
+            justify-content: space-between;
+            width: 200px;
+            margin-top: 20px;
+        }
+
+        .nav-arrow {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: all 0.2s ease;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .nav-arrow svg {
+            width: 24px;
+            height: 24px;
+            color: #fff;
+        }
+
+        #character-display-area {
+            position: relative;
+            width: 300px;
+            height: 400px;
+        }
+
+        .character-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.4));
+        }
+
+        .character-container.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+
+        .character-image {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .character-chat-btn {
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            font-size: 16px;
+            border: none;
+        }
+
+        .character-chat-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .character-chat-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* --- Chatt-vyn --- */
+        #main-interface {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            position: absolute;
+        }
+
+        #phone-container {
+            width: 100%;
+            max-width: 300px;
+            height: 90vh;
+            max-height: 700px;
+            background: var(--phone-bg);
+            border-radius: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 8px solid #111;
+            flex-shrink: 0;
+        }
+
+        #chat-header h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 500;
+            color: #000;
+        }
+
+        #chat-header {
+            padding: 15px 20px;
+            background: #F8F8F8;
+            border-bottom: 1px solid #E5E5EA;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        #message-list {
+            flex-grow: 1;
+            padding: 20px 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 75%;
+            line-height: 1.5;
+            font-size: 15px;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: pop-in 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes pop-in {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .chat-message {
+            background: #E5E5EA;
+            color: #000;
+            align-self: flex-start;
+        }
+
+        .user-message {
+            background: #007AFF;
+            color: #fff;
+            align-self: flex-end;
+        }
+
+        #typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 15px;
+            border-radius: 20px;
+        }
+
+        #typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: #ccc;
+            border-radius: 50%;
+            animation: typing-pulse 1.2s infinite ease-in-out;
+        }
+
+        #typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        #typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing-pulse {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        #chat-footer {
+            background: #D1D5DB;
+            padding-top: 8px;
+            flex-shrink: 0;
+        }
+
+        #input-area {
+            display: flex;
+            align-items: center;
+            padding: 0 8px 8px 8px;
+            gap: 8px;
+        }
+
+        #message-input {
+            flex-grow: 1;
+            background: #fff;
+            border: 1px solid #C7C7CD;
+            border-radius: 20px;
+            min-height: 36px;
+            padding: 8px 12px;
+            box-sizing: border-box;
+            font-size: 15px;
+            color: #000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #send-btn {
+            background-color: #C7C7CD;
+            border: none;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        #send-btn.active {
+            background-color: #007AFF;
+            cursor: pointer;
+        }
+
+        #send-btn:not(.active) {
+            cursor: default;
+        }
+
+        #send-btn svg {
+            color: white;
+            width: 18px;
+            height: 18px;
+            transform: rotate(-90deg);
+        }
+
+        #send-btn.active:active {
+            transform: scale(0.85);
+        }
+
+        #fake-keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 0 4px 4px 4px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .key {
+            background: #fff;
+            color: #000;
+            border-radius: 5px;
+            height: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+            flex-grow: 1;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .key:active {
+            background-color: #eee;
+        }
+
+        .key.spacebar {
+            flex-grow: 5;
+        }
+
+        .key.dark {
+            background: #ABB0B8;
+        }
+
+        #side-questions-panel {
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 90vh;
+            max-height: 700px;
+        }
+
+        #side-questions-panel h4 {
+            margin: 0 0 5px 0;
+            font-weight: 500;
+            font-size: 16px;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .question-button {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #333;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s ease;
+            text-align: left;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-button:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-button:disabled,
+        .question-button.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f0f0f0;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #change-questions-btn {
+            margin-top: 10px;
+            background: transparent;
+            border: 1.5px solid #007AFF;
+            color: #007AFF;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        #change-questions-btn:hover {
+            background: rgba(0, 122, 255, 0.1);
+            text-decoration: none;
+        }
+
+        #close-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        #close-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        /* NYTT: Styling för informationsrutan */
+        #info-box-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 20;
+            transition: opacity 0.4s ease;
+        }
+
+        #info-box {
+            background-color: white;
+            color: #333;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        #info-box h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 0;
+        }
+
+        #info-box p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Slut på ny styling */
+
+        @media (max-width: 680px) {
+            #main-interface {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            #phone-container {
+                height: 85%;
+                max-height: none;
+            }
+
+            #side-questions-panel {
+                display: none;
+            }
+
+            #close-btn {
+                top: 15px;
+                right: 15px;
+            }
+
+            #carousel-view {
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="experience-container">
+
+        <!-- Informationsrutan på startsidan -->
+        <div id="info-box-overlay">
+            <div id="info-box">
+                <h2>Välkommen!</h2>
+                <p>Detta är en simulering där du kan ställa frågor till fiktiva lokalpolitiker från de partier som finns representerade i Sveriges riksdag. Även om personerna är påhittade, är deras svar baserade på de olika partiernas ståndpunkter. I chatten får du lära dig om partipolitik, de olika ideologierna och hur de skiljer sig åt.</p>
+                <p>Välj en politiker för att starta chatten och lära dig mer.</p>
+            </div>
+        </div>
+        <!-- Slut på informationsrutan -->
+
+        <button id="start-experience-btn">Chatta</button>
+
+        <div id="carousel-view" class="hidden">
+            <div id="character-display-area"></div>
+            <div id="carousel-nav">
+                <button id="prev-btn" class="nav-arrow">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                    </svg>
+                </button>
+                <button id="next-btn" class="nav-arrow">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="main-interface" class="hidden">
+            <div id="phone-container">
+                <div id="chat-header">
+                    <h3></h3>
+                </div>
+                <div id="message-list"></div>
+                <div id="chat-footer">
+                    <div id="input-area">
+                        <div id="message-input" contenteditable="true" aria-label="Skriv meddelande"></div>
+                        <button id="send-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="fake-keyboard">
+                        <div class="keyboard-row">
+                            <div class="key">Q</div>
+                            <div class="key">W</div>
+                            <div class="key">E</div>
+                            <div class="key">R</div>
+                            <div class="key">T</div>
+                            <div class="key">Y</div>
+                            <div class="key">U</div>
+                            <div class="key">I</div>
+                            <div class="key">O</div>
+                            <div class="key">P</div>
+                        </div>
+                        <div class="keyboard-row">
+                            <div class="key">A</div>
+                            <div class="key">S</div>
+                            <div class="key">D</div>
+                            <div class="key">F</div>
+                            <div class="key">G</div>
+                            <div class="key">H</div>
+                            <div class="key">J</div>
+                            <div class="key">K</div>
+                            <div class="key">L</div>
+                        </div>
+                        <div class="keyboard-row">
+                            <div class="key dark" style="flex-grow: 1.5;">⇧</div>
+                            <div class="key">Z</div>
+                            <div class="key">X</div>
+                            <div class="key">C</div>
+                            <div class="key">V</div>
+                            <div class="key">B</div>
+                            <div class="key">N</div>
+                            <div class="key">M</div>
+                            <div class="key dark" data-key="backspace" style="flex-grow: 1.5;">⌫</div>
+                        </div>
+                        <div class="keyboard-row">
+                            <div class="key dark">123</div>
+                            <div class="key dark">🎤</div>
+                            <div class="key spacebar" data-key="space">space</div>
+                            <div class="key dark">.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="side-questions-panel">
+                <h4></h4>
+            </div>
+        </div>
+        <button id="close-btn" class="hidden">&times;</button>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Huvuddatabas för de fiktiva lokalpolitikerna
+            const characters = [{
+                name: "Fatima Ali",
+                party: "Socialdemokraterna",
+                imageSrc: "https://live.staticflickr.com/65535/54764814480_a3bcfed73a.jpg",
+                buttonColor: "#E4202D",
+                introMessage: "Hej! Fatima Ali här, lokalpolitiker för Socialdemokraterna. Jag kämpar för en stark välfärd och ett jämlikt samhälle. Fråga på om du undrar över vårt partis politik!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vad är Socialdemokraternas viktigaste fråga just nu?",
+                        svar: "Vår allra viktigaste fråga är att stärka den svenska välfärden. Det innebär att satsa på skolan, vården och omsorgen för att alla ska ha trygghet genom hela livet. Vi ser också att samhällsutvecklingen ställer nya krav på ekonomin och tryggheten, och det är frågor vi jobbar intensivt med."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill investera i utbildning och skapa goda förutsättningar för unga att få jobb. Det handlar om att stärka yrkesutbildningar, se till att det finns lärlingsplatser och att vi har en aktiv arbetsmarknadspolitik som hjälper unga in på arbetsmarknaden. Alla unga ska ha en trygg start på vuxenlivet."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Socialdemokraterna?",
+                        svar: "Man ska rösta på oss om man vill ha ett jämlikt samhälle med stark välfärd. Vi tror på att bygga ett Sverige där vi tar hand om varandra, där alla får samma chanser och där skattepengar går till välfärd, inte till privata vinstuttag. Vår politik bygger på att vi blir starkare tillsammans."
+                    },
+                    equality: {
+                        fråga: "Vad är ett socialdemokratiskt sätt att se på jämlikhet?",
+                        svar: "Jämlikhet för oss handlar inte bara om att alla ska ha samma inkomst, utan att alla ska ha samma möjligheter och rättigheter i livet. Det betyder att vi måste bygga ett samhälle där alla har tillgång till god utbildning, bra sjukvård och en trygg ålderdom. Vi minskar klyftor genom att ge alla en stark gemensam välfärd."
+                    },
+                    housing: {
+                        fråga: "Hur ser ert parti på bostadsbristen?",
+                        svar: "Bostadsbristen är ett stort problem, särskilt för unga. Vi vill öka byggtakten av hyresrätter med rimliga hyror och satsa på att omvandla kontorslokaler till bostäder. Vi anser att kommunerna ska få större makt över bostadsbyggandet och att vi måste få igång byggandet i hela landet."
+                    },
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att tvingas prioritera och göra tuffa avvägningar. Vi har alltid fler bra idéer än skattepengar. Men det är vårt ansvar att se till att våra gemensamma resurser används på ett sätt som gynnar hela samhället och de som behöver det mest, även om det innebär att vi inte kan göra allt på en gång."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag börjar med att läsa igenom morgonens nyheter och se om det finns några akuta händelser som rör vår kommun. Sedan stämmer jag av med min politiska sekreterare om dagens möten, där vi ofta diskuterar strategier för att driva igenom vår politik."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en rejäl köttbullsmacka. Den låter enkel, men den är symbolen för något tryggt, hemmagjort och pålitligt. Det är mat som alla känner igen och mår bra av – precis som vår välfärd."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker är jag mycket närmare medborgarna. Jag möter dagligen de som påverkas av våra beslut om skolan eller äldreomsorgen. Vi är mer praktiska och fokuserar på den direkta servicen, medan riksdagen sätter de större ramarna för landet. Jag tycker det är mer givande att kunna se resultatet av mitt arbete direkt i min egen kommun."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Våra ideologiska rötter finns i arbetarrörelsen och socialdemokratin. Det handlar om tron på kollektiv styrka, jämlikhet och solidaritet. Vi ser demokratisk socialism som en metod för att uppnå ett rättvisare samhälle där alla har samma möjligheter, inte bara på pappret utan i verkligheten."
+                    }
+                }]
+            }, {
+                name: "Jesper Holm",
+                party: "Sverigedemokraterna",
+                imageSrc: "https://live.staticflickr.com/65535/54764707584_cff9c61dd6.jpg",
+                buttonColor: "#DDDD00",
+                introMessage: "Hej, Jesper Holm här. Jag är lokalpolitiker för Sverigedemokraterna. Jag brinner för att göra vårt samhälle tryggare och mer välordnat. Ställ gärna dina frågor!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vilken är Sverigedemokraternas viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är att återupprätta tryggheten och stoppa den bidragsberoende segregationen. Vi vill se skärpta straff, fler poliser på gatorna och en ansvarstagande migrationspolitik. Vi måste prioritera vårt eget land och våra egna medborgare för att bygga ett tryggt och sammanhållet samhälle."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill skapa en stark ekonomi och ett bra företagsklimat som leder till fler jobb. Vi vill också se att skolan fokuserar på kunskap och ordning, så att alla unga får en gedigen utbildning som förbereder dem för arbetslivet. Genom att bygga ett tryggt samhälle med jobb så har ni en framtid här."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Sverigedemokraterna?",
+                        svar: "Man ska rösta på oss om man vill ha ett land där svenska medborgare prioriteras och där tryggheten återupprättas. Vi står för en politik som sätter Sverige först, som värnar vår kultur och traditioner, och som vill minska brottsligheten och den bidragsberoende invandringen."
+                    },
+                    integration: {
+                        fråga: "Hur ser ert parti på integration?",
+                        svar: "Vi anser att en framgångsrik integration handlar om att ställa tydliga krav. Det innebär att man ska lära sig svenska, arbeta och ta till sig svenska värderingar. Vi menar att det är statens roll att främja integration, inte att finansiera parallellsamhällen. Fler i arbete och färre i bidragsberoende, det är nyckeln."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Vår politik är baserad på nationalistiska och socialkonservativa idéer. Vi har rötter i en strävan att bevara den svenska nationen och dess kultur, och vi anser att ett starkt, sammanhållet folkhem bygger på en gemensam identitet och tradition. Detta kombinerar vi med en pragmatisk välfärdspolitik."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att fatta beslut som går mot den politiskt korrekta strömmen, men som är nödvändiga för Sveriges bästa. Att stå emot krav på att införa 'värdegrundsfrågor' i skolan och istället fokusera på kunskap, eller att säga nej till projekt som inte gynnar våra egna invånare. Det krävs mod."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag läser igenom morgonens polisrapporter och nyhetsflödet. Det är viktigt att veta vad som händer i vår kommun när det gäller brottslighet och ordning. Sedan förbereder jag mig för dagens debatter för att tydligt kunna försvara vår linje."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en rejäl husmanskost. Den är traditionell, den är ärlig, den har inga krusiduller och den mår man bra av i längden. Den står för det som har byggt vårt land, och det är vad vi ska värna."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker jobbar jag med konkreta frågor som påverkar invånarnas vardag direkt. I riksdagen fattas de stora lagarna, men det är i kommunen som de genomförs. Jag är ansiktet utåt för vårt parti, men på en nivå där jag kan möta folk på torget och prata om deras vardagsproblem."
+                    },
+                    sweden_image: {
+                        fråga: "Vilket Sverige vill ni bygga?",
+                        svar: "Vi vill bygga ett tryggt och sammanhållet Sverige där alla som lever här känner en gemenskap. Ett land där vi har kontroll över våra gränser, där lag och ordning råder och där välfärden prioriterar de som byggt den. Vårt mål är ett starkt och stolt Sverige för alla svenskar."
+                    }
+                }]
+            }, {
+                name: "Sofia Kjellberg",
+                party: "Moderaterna",
+                imageSrc: "https://live.staticflickr.com/65535/54764713184_c1b52692d7.jpg",
+                buttonColor: "#1B578C",
+                introMessage: "Hej, Sofia Kjellberg här, lokalpolitiker för Moderaterna. Jag vill att vår kommun ska ha Sveriges bästa företagsklimat och skola! Fråga på om du undrar något!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vilken är Moderaternas viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är att stärka Sveriges ekonomi och skapa fler jobb. Vi vill sänka skatterna på arbete och företagande, bekämpa brottsligheten och öka valfriheten i välfärden. En stark ekonomi är grunden för ett tryggt och välmående samhälle."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill att det ska vara enklare att starta och driva företag. Dessutom vill vi sänka skatterna på ungas första jobb och se till att skolan fokuserar på kunskap och resultat, så att ni är väl förberedda för det som väntar. Det handlar om att ge er alla chanser att lyckas."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Moderaterna?",
+                        svar: "Man ska rösta på oss om man vill ha ett starkt och tryggt Sverige. Vi litar på människors egen förmåga och vill ge alla frihet under ansvar. Vår politik bygger på att arbeta, att ta eget ansvar och att bidra till samhället. Det är så vi skapar ett land som växer och blir rikare för alla."
+                    },
+                    education: {
+                        fråga: "Hur ser ni på skolans roll i samhället?",
+                        svar: "Skolan är en av samhällets viktigaste institutioner. Vi tror på en skola där kunskap och ordning står i centrum. Det ska vara tydliga krav, lugn i klassrummet och fokus på kunskapsinhämtning. Vi vill också öka valfriheten så att elever kan välja den skola som passar dem bäst."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Moderaterna har sina rötter i konservatism och liberalism. Vi kombinerar tron på individens frihet och marknadsekonomins kraft med en stark övertygelse om samhällsordning, rättsstatens principer och värderingar som bygger på tradition och erfarenhet. Detta är grunden i vår politik."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att fatta beslut som kan vara impopulära på kort sikt, men som är nödvändiga för kommunens och landets långsiktiga välstånd. Att stå upp för principer, som till exempel skattesänkningar eller tuffa ekonomiska beslut, trots kritik. En ansvarsfull ekonomisk politik är A och O."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag börjar med att gå igenom den ekonomiska lägesbilden för kommunen och se hur det senaste nyhetsflödet påverkar vårt arbete. Sedan stämmer jag av med min stab om dagens möten och ser till att vi har de underlag som krävs för att fatta kloka beslut."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är som en välgjord entrecôte. Den är välavvägd, robust och har en grundläggande kvalitet. Den representerar något med klass och potential att bli ännu bättre med rätt omständigheter."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker arbetar jag med konkreta frågor som direkt påverkar vardagen, som gatuunderhåll, parker och skolan. Riksdagen sätter lagarna, men det är vi i kommunen som ser till att de fungerar i praktiken. Vi är närmare invånarna och de problem de möter varje dag."
+                    },
+                    law_order: {
+                        fråga: "Vad är er viktigaste policy för att minska brottsligheten?",
+                        svar: "Vi anser att en tuffare rättspolitik är nödvändig. Det handlar om fler poliser, skärpta straff och ett större fokus på att lagföra kriminella. Vi vill också införa fler preventiva insatser för att hindra unga från att hamna i kriminalitet, men ordning och reda är grunden för ett tryggt samhälle."
+                    }
+                }]
+            }, {
+                name: "Viktor Olsson",
+                party: "Vänsterpartiet",
+                imageSrc: "https://live.staticflickr.com/65535/54764955684_17a1225caf.jpg",
+                buttonColor: "#B50000",
+                introMessage: "Tjena! Jag heter Viktor Olsson och är lokalpolitiker för Vänsterpartiet. Jag kämpar för jämlikhet och mot orättvisor i vårt samhälle. Fråga på!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vilken är Vänsterpartiets viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är att bekämpa orättvisor och klyftor. Vi vill se en jämlik skola, en stark och solid välfärd, och att skattepengar används till det de ska – att ge trygghet till alla, inte till privata vinster. Vi kämpar för ett mer solidariskt samhälle."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill se en kraftig satsning på offentlig sektor, vilket skapar fler jobb i skola, vård och omsorg. Vi vill också ställa krav på företagen att erbjuda bra villkor och avtalsenliga löner. Dessutom måste vi bygga fler hyresrätter med rimliga hyror så att ni unga har råd att flytta hemifrån."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Vänsterpartiet?",
+                        svar: "Man ska rösta på oss om man vill ha ett samhälle där alla har samma förutsättningar, inte bara samma frihet att misslyckas. Vi tror på att omfördela resurser från de rikaste till välfärden, att stärka anställningstryggheten och att bygga ett solidariskt samhälle där alla har en plats."
+                    },
+                    economy: {
+                        fråga: "Hur ser ert parti på ekonomin?",
+                        svar: "Vi anser att en välmående ekonomi ska gynna alla, inte bara de få. Vi vill se en omfördelning av resurser och att skattepengar används för att stärka välfärden. Vi menar att de som har mest ska bidra mer, så att vi kan bygga ett starkt och rättvist samhälle som är hållbart för alla."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Våra rötter finns i socialismen och feminismen. Vårt mål är att uppnå ett klasslöst samhälle genom demokrati och ständiga reformer. Vi kämpar för att de som arbetar ska ha mer att säga till om, för ekonomisk jämlikhet och för att motarbeta alla former av förtryck, inklusive patriarkala strukturer."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att få människor att tro på att förändring är möjlig. När man ser hur mycket som behöver göras, och hur långsamt det ibland går, kan det vara frustrerande. Men jag ger aldrig upp kampen för ett mer rättvist samhälle."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag kollar nyheterna med fokus på sociala frågor och arbetsmarknaden. Sedan har jag ofta ett kort möte med mina partikamrater för att stämma av strategin för dagens debatter. Det är viktigt att vi alltid står enade och försvarar de utsatta."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en mustig linsgryta. Den är till för alla, den är näringsrik och den är gjord av många olika ingredienser som tillsammans skapar något gott. Den symboliserar vår gemenskap och att vi bygger något tillsammans."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Vi lokalpolitiker jobbar med de konkreta sakerna. Det är vi som fattar beslut om hur gatan utanför ditt hus ska se ut, eller vilken skola ditt syskon kan gå på. Vårt arbete är mer handgripligt, och vi ser resultatet direkt. Vi är den första linjen i demokratin."
+                    },
+                    welfare_question: {
+                        fråga: "Vad menar ni med att välfärden inte ska styras av privata vinstintressen?",
+                        svar: "Vi anser att skattepengar ska gå tillbaka till välfärden. Det betyder att vi är emot att privata aktörer tar ut vinster från skolor, vård och omsorg. Vi vill att välfärden ska vara gemensam och att fokus alltid ska ligga på god service och kvalitet, inte på att generera vinst."
+                    }
+                }]
+            }, {
+                name: "Amir Hassan",
+                party: "Centerpartiet",
+                imageSrc: "https://live.staticflickr.com/65535/54764707404_75f1fb1d24.jpg",
+                buttonColor: "#006633",
+                introMessage: "Hallå där! Amir Hassan här, lokalpolitiker för Centerpartiet. Jag brinner för frihet, företagande och att hela Sverige ska leva. Fråga på!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vad är Centerpartiets viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är att hela Sverige ska leva och utvecklas. Vi vill ge företagare, bönder och familjer frihet och möjligheter att verka där de bor. Vi vill satsa på en grön omställning som är driven av innovation och marknadskrafter, inte av tunga statliga regleringar."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill sänka skatterna på arbete och ge unga bättre möjligheter att starta eget. Vi anser att det är frihet att kunna bo, studera och jobba var du vill i landet. Att bygga ut bredband och service överallt är avgörande för att unga ska kunna ha en framtid i sin hembygd."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Centerpartiet?",
+                        svar: "Man ska rösta på oss om man tror på individens frihet, gröna lösningar och en levande landsbygd. Vi vill se ett samhälle där makten ligger så nära människan som möjligt, där du har frihet att forma ditt eget liv och där småföretag och bönder får blomstra."
+                    },
+                    environment: {
+                        fråga: "Hur ser ert parti på miljö- och klimatfrågan?",
+                        svar: "Vi är ett grönt parti och ser klimatutmaningen som en enorm möjlighet. Vi vill se en grön omställning driven av teknik, innovation och marknadskrafter. Vi vill premiera de som minskar sin klimatpåverkan, till exempel genom skattefördelar, och vi vill satsa på förnybar energi som vind- och solkraft."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Våra rötter finns i liberalismen och agrarrörelsen. Vår grundläggande idé är att människor har en stark egen kraft och att vi ska skydda landsbygden och de gröna näringarna. Vi tror på decentralisering och att makten ska ligga nära medborgarna. Detta är grunden i vår politik."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att ibland tvingas fatta beslut som gör att servicen på landsbygden måste försämras, som att lägga ner en liten skola. Det är en stor utmaning att få ekonomin att gå ihop i en stor kommun, men jag kämpar för att vi ska ha en god service i hela kommunen."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag börjar alltid med att läsa igenom den lokala tidningen och kolla vad som händer på landsbygden. Sedan stämmer jag av med min politiska sekreterare och planerar dagen. Det är viktigt att jag har kontakt med mina väljare och att jag är uppdaterad på vad som händer i hela kommunen."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en lantlig, hemmagjord äppelpaj. Den är fylld med lokalproducerade frukter, den är ärlig och den är god. Den representerar vårt arv och vår framtid."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker är jag mycket närmare de verkliga problemen. Jag kan träffa en bonde som kämpar med sina marker, eller en småföretagare som behöver hjälp. Riksdagen sätter de stora ramarna, men det är i kommunen som vi skapar de verkliga möjligheterna."
+                    },
+                    tax_policy: {
+                        fråga: "Hur ser ert parti på skatter?",
+                        svar: "Vi vill se lägre skatt på arbete och företagande. Vi vill också ha ett enklare skattesystem för småföretagare och bönder. Vi anser att varje person ska få behålla mer av sin egen inkomst, och att skattepengar ska gå till det som är nödvändigt."
+                    }
+                }]
+            }, {
+                name: "Maria Andersson",
+                party: "Kristdemokraterna",
+                imageSrc: "https://live.staticflickr.com/65535/54764713118_3617a9b35a.jpg",
+                buttonColor: "#174360",
+                introMessage: "Hej och välkommen! Maria Andersson här, lokalpolitiker för Kristdemokraterna. Jag brinner för familjen och en trygg vardag för alla generationer. Fråga vad du vill!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vad är Kristdemokraternas viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är en värdig och trygg äldreomsorg. Vi vill se att den offentliga välfärden styrs av kvalitet och valfrihet, inte av politik. Vi ser också att familjen är grunden i samhället och därför är det viktigt för oss att alla familjer får det stöd de behöver."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill se en arbetsmarknad där alla har en chans att få jobb. Vi vill också satsa på ett starkt föreningsliv, idrottsklubbar och kulturskolor för att ge unga meningsfulla fritidsaktiviteter. Dessutom måste vi arbeta för tryggare offentliga platser. Unga ska kunna känna sig trygga när de rör sig i kommunen."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Kristdemokraterna?",
+                        svar: "Man ska rösta på oss om man vill ha en politik som bygger på ett antal grundläggande värderingar. Vi tror på att skapa ett samhälle där alla får känna sig trygga, där familjen är i centrum, och där vi har en välfärd som tar hand om de äldsta och de svagaste. Vår politik bygger på omsorg och ansvar."
+                    },
+                    family_policy: {
+                        fråga: "Vad är en viktig fråga inom er familjepolitik?",
+                        svar: "Vi vill se en familjepolitik som ger valfrihet och flexibilitet. Det handlar om att föräldrar ska kunna kombinera jobb och familj. Vi vill också ge familjer mer stöd, till exempel genom att göra det enklare att arbeta deltid eller att ta hand om en äldre släkting."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Vårt parti har sina rötter i kristdemokratin, som bygger på en personcentrerad värdegrund. Vi tror att varje människa är unik och har ett okränkbart värde. Detta innebär att vi vill bygga ett samhälle som sätter individen och familjen först, och där välfärden har ett starkt etiskt fokus."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att ibland tvingas säga nej till vissa satsningar, som kan verka bra på ytan, för att vi måste hålla budget. Det är en stor utmaning att balansera goda intentioner med en ansvarsfull ekonomisk politik, men det är viktigt för att säkerställa att vi har råd med välfärden på sikt."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag börjar med att gå igenom ärenden som rör socialtjänsten och omsorgsnämnden. Sedan läser jag in mig på dagens agenda och ser till att jag är förberedd för att driva familje- och välfärdsfrågorna i alla sammanhang."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en varm och hemtrevlig äppelkaka. Den är traditionell, den doftar trygghet och den samlar familj och vänner runt bordet. Den står för gemenskap och trygga värderingar som vi alla mår bra av."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker är jag närmare familjerna. Jag kan se effekten av våra beslut direkt. Riksdagen skapar lagarna, men det är i kommunen som de genomförs i praktiken. Att kunna se den direkta effekten av politiken är otroligt givande."
+                    },
+                    elderly_care: {
+                        fråga: "Vad vill ni göra för att förbättra äldreomsorgen?",
+                        svar: "Vi vill se en äldreomsorg som utgår från varje individs behov, med mindre byråkrati och mer tid för omsorg. Vi vill satsa på kvalitet och valfrihet, så att äldre har möjlighet att välja det boende och den service som passar dem bäst. Vi vill också öka antalet platser på äldreboenden."
+                    }
+                }]
+            }, {
+                name: "Linda Eriksson",
+                party: "Miljöpartiet",
+                imageSrc: "https://live.staticflickr.com/65535/54764488736_01bc197ea8.jpg",
+                buttonColor: "#8CC63E",
+                introMessage: "Hej hej! Linda Eriksson här, lokalpolitiker för Miljöpartiet. Jag kämpar för en grönare och mer hållbar kommun. Fråga mig vad du vill om vår politik!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vad är Miljöpartiets viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är klimatomställningen. Vi måste agera nu för att skydda vår planet. Det handlar om att minska utsläppen, satsa på förnybar energi och hållbar matproduktion. Det är en fråga om överlevnad och en investering i framtiden för alla."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill skapa en grön, modern ekonomi med nya jobb i den cirkulära ekonomin, inom sol- och vindkraft och i innovationer för hållbarhet. Dessutom kämpar vi för fler gröna mötesplatser, bättre cykelbanor och kollektivtrafik. Vi tror att den gröna omställningen kommer att ge er unga de bästa jobben och den bästa framtiden."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Miljöpartiet?",
+                        svar: "Man ska rösta på oss om man vill att vi ska ta klimat- och miljöfrågorna på allvar. Vi vill inte bara prata om dem, vi vill också agera. Vi vill se ett mer hållbart, jämlikt och öppet samhälle. Vår politik bygger på att vi tar ansvar för framtiden och för nästa generation."
+                    },
+                    economy: {
+                        fråga: "Hur ser ert parti på ekonomin?",
+                        svar: "Vi ser den ekonomiska utvecklingen i ett bredare perspektiv. En stark ekonomi är en som inte förstör miljön, utan som bygger på hållbara principer. Vi vill se att vi investerar i en grön omställning som ger oss jobb, välstånd och en frisk planet. Det handlar om att se ekonomin som en del av naturen, inte som något separat."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Miljöpartiet har sina rötter i miljörörelsen, feminismen, pacifismen och sociala rättviserörelser. Vår grundläggande ideologi är ekologism. Vi tror att människan är en del av naturen och att politiken måste ta hänsyn till ekologiska samband. Vår politik bygger på att vi ska leva i harmoni med naturen, inte mot den."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att behöva fatta beslut som inte går tillräckligt långt i klimatomställningen. Jag önskar att vi kunde agera snabbare, men ibland måste man kompromissa. Att känna att tiden rinner iväg är frustrerande, men jag ger aldrig upp kampen för en hållbar framtid."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Jag börjar med att läsa igenom de senaste miljörapporterna och se hur det globala läget påverkar vårt lokala arbete. Jag stämmer också av med min grupp inför nämndmöten för att säkerställa att vi har en tydlig strategi för att driva våra miljöfrågor."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en härlig, ekologisk vegetarisk rätt. Full av lokala råvaror, med en stark grundsmak, och den ger dig energi för att orka med ett hållbart liv. Den är god, medveten och för alla!"
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker är jag närmare den konkreta miljön. Jag ser hur våra parker, sjöar och grönområden mår. Riksdagen beslutar om den stora klimatpolitiken, men det är vi i kommunen som sätter solceller på taket, bygger cykelvägar och skyddar vår natur. Det är på lokal nivå som den verkliga omställningen sker."
+                    },
+                    sustainable_living: {
+                        fråga: "Hur kan min kommun bidra till en mer hållbar livsstil?",
+                        svar: "Kommunen kan göra mycket! Vi kan satsa på bättre kollektivtrafik, bygga fler cykelvägar och införa fler vegetariska alternativ i skolorna. Vi kan också underlätta för att invånare kan sortera sitt avfall bättre och satsa på att återvinna mer. Små steg på lokal nivå kan göra stor skillnad."
+                    }
+                }]
+            }, {
+                name: "Emmanuel Addo",
+                party: "Liberalerna",
+                imageSrc: "https://live.staticflickr.com/65535/54764722019_a938cca7e8.jpg",
+                buttonColor: "#0067B0",
+                introMessage: "Hej! Emmanuel Addo här, lokalpolitiker för Liberalerna. Jag brinner för individens frihet, skolfrågor och integration. Välkommen att fråga på!",
+                questionSets: [{
+                    main_issue: {
+                        fråga: "Vad är Liberalernas viktigaste fråga just nu?",
+                        svar: "Vår viktigaste fråga är skolan. Vi anser att en bra skola är nyckeln till individens frihet och hela samhällets utveckling. Det handlar om att återupprätta kunskapsfokuset, ställa högre krav och ge lärarna bättre förutsättningar. En bra skola skapar möjligheter för alla."
+                    },
+                    youth_future: {
+                        fråga: "Vad gör ni för oss unga som snart ska ut i arbetslivet?",
+                        svar: "Vi vill se en arbetsmarknad som är mer flexibel och där det är enklare att få det första jobbet. Vi vill också satsa på utbildning som är anpassad för den moderna arbetsmarknaden, med fokus på digitalisering och entreprenörskap. Vi litar på att ni unga har de bästa idéerna, vi vill bara ge er förutsättningarna att förverkliga dem."
+                    },
+                    why_vote: {
+                        fråga: "Varför ska man rösta på Liberalerna?",
+                        svar: "Man ska rösta på oss om man vill ha ett samhälle som bygger på kunskap, frihet och tolerans. Vi anser att varje individ har rätt till att forma sitt eget liv, och att det är samhällets uppgift att ge er alla verktyg ni behöver för att lyckas. Vi är ett liberalt parti som tror på framtiden."
+                    },
+                    justice: {
+                        fråga: "Vad är ett liberalt sätt att se på rättvisa?",
+                        svar: "Vi anser att en rättvis politik handlar om att ge alla en chans att lyckas. Det betyder att alla ska ha samma förutsättningar, inte att alla ska ha samma resultat. Det är viktigt att satsa på en god skola och att ge alla tillgång till en bra utbildning, så att alla kan konkurrera på lika villkor."
+                    },
+                    ideological_roots: {
+                        fråga: "Vilka ideologiska rötter har ditt parti?",
+                        svar: "Våra rötter finns i liberalismen och folkbildningsrörelsen. Vi anser att individens frihet är grunden i ett gott samhälle. Vi vill ge människor makt över sina egna liv och bekämpa all form av kollektivt förtryck. Vi tror på fri marknadsekonomi, men också på socialt ansvar och en stark, men icke-förmyndaraktig stat."
+                    }
+                }, {
+                    tough_decision: {
+                        fråga: "Vad är det svåraste med att vara politiker?",
+                        svar: "Det svåraste är att få igenom en långsiktig och stabil skolpolitik, fri från kortsiktiga politiska utspel. Skolan är så viktig för framtiden, och att se den bli en arena för partipolitiska strider är frustrerande. Jag kämpar för att vi ska fokusera på det som verkligen ger resultat för eleverna."
+                    },
+                    first_thing_work: {
+                        fråga: "Vad är det första du gör när du kommer till kommunhuset?",
+                        svar: "Det första jag gör är att läsa igenom morgonens skolnyheter och se om det finns några nya rapporter eller debatter som rör utbildning. Sedan planerar jag mina möten och ser till att jag är uppdaterad inför dagens arbete i nämnden."
+                    },
+                    funny_question: {
+                        fråga: "Om Sverige var en maträtt, vad skulle det vara?",
+                        svar: "Sverige är en välkryddad sallad. Den är fräsch, den innehåller många olika ingredienser som bidrar med olika smaker, och den är både god och nyttig. En perfekt representation av ett mångfacetterat samhälle."
+                    },
+                    local_politician_role: {
+                        fråga: "Vilken är den största skillnaden mellan en lokalpolitiker och en riksdagspolitiker?",
+                        svar: "Som lokalpolitiker arbetar jag med de konkreta sakerna, som hur skolan ska fungera och hur gatorna ska se ut. Riksdagen sätter de stora ramarna, men det är vi i kommunen som ser till att de fungerar i praktiken. Vi är närmare invånarna och de problem de möter varje dag."
+                    },
+                    school_choice: {
+                        fråga: "Vad är det bästa med skolval?",
+                        svar: "Skolvalet ger familjer frihet att välja den skola som de tror är bäst för deras barn. Det skapar också en sund konkurrens mellan skolor, vilket höjer kvaliteten. Vi anser att föräldrar och elever är de bäst lämpade att avgöra vilken skola som passar dem, inte politiker. Det är en frihetsfråga."
+                    }
+                }]
+            }];
+
+            // Generella evasiva svar för frågor som inte matchar de fördefinierade
+            const evasiveAnswers = [
+                "Det är en viktig fråga, men jag fokuserar helst på kommunala frågor just nu.",
+                "Den frågan berör ett ämne som inte ligger inom mitt huvudfokus som lokalpolitiker.",
+                "Det är en komplex fråga som kräver mer tid än vi har just nu. Kanske i ett annat sammanhang!",
+                "Intressant tanke, men den ligger lite utanför det vi har möjlighet att prata om just nu.",
+                "Jag föredrar att hålla mig till mitt uppdrag som politiker i vår kommun när jag svarar på frågor här."
+            ];
+
+            const startBtn = document.getElementById('start-experience-btn');
+            const carouselView = document.getElementById('carousel-view');
+            const characterDisplayArea = document.getElementById('character-display-area');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const mainInterface = document.getElementById('main-interface');
+            const closeBtn = document.getElementById('close-btn');
+            const chatHeader = document.querySelector('#chat-header h3');
+            const messageList = document.getElementById('message-list');
+            const questionPanel = document.getElementById('side-questions-panel');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const keys = document.querySelectorAll('.key');
+
+            const infoBoxOverlay = document.getElementById('info-box-overlay');
+            const infoBox = document.getElementById('info-box');
+
+            let activeCharacterIndex = 0;
+            let pendingMessage = null;
+            let currentQuestionSetIndex = 0;
+            let chatHasStartedFor = new Array(characters.length).fill(false);
+
+            /**
+             * Lägger till ett meddelande i chatthistoriken.
+             * @param {string} text - Meddelandetexten.
+             * @param {'user'|'chat'} sender - Vem som skickade meddelandet ('user' eller 'chat').
+             */
+            function addMessage(text, sender) {
+                const bubble = document.createElement('div');
+                bubble.className = `message-bubble ${sender === 'user' ? 'user-message' : 'chat-message'}`;
+                bubble.textContent = text;
+                messageList.appendChild(bubble);
+                messageList.scrollTop = messageList.scrollHeight;
+            }
+
+            /**
+             * Visar eller döljer en "skriver..."-indikator i chatten.
+             * @param {boolean} show - True för att visa, false för att dölja.
+             */
+            function showTypingIndicator(show) {
+                let indicator = document.getElementById('typing-indicator');
+                if (show) {
+                    if (!indicator) {
+                        indicator = document.createElement('div');
+                        indicator.id = 'typing-indicator';
+                        indicator.className = 'chat-message';
+                        indicator.innerHTML = `<span></span><span></span><span></span>`;
+                        messageList.appendChild(indicator);
+                        messageList.scrollTop = messageList.scrollHeight;
+                    }
+                } else {
+                    if (indicator) {
+                        indicator.remove();
+                    }
+                }
+            }
+
+            /** Uppdaterar skicka-knappens status (aktiv/inaktiv) baserat på inmatningsfältets innehåll. */
+            function updateSendButtonState() {
+                if (messageInput.textContent.trim().length > 0) {
+                    sendBtn.classList.add('active');
+                } else {
+                    sendBtn.classList.remove('active');
+                }
+            }
+
+            /**
+             * Renderar de fördefinierade frågorna i sidopanelen för den valda karaktären och frågeset.
+             * @param {number} charIndex - Index för den aktiva karaktären.
+             * @param {number} setIndex - Index för det aktuella frågesetet.
+             */
+            function renderQuestions(charIndex, setIndex) {
+                const questionSet = characters[charIndex].questionSets[setIndex];
+                questionPanel.innerHTML = `<h4>Ställ en fråga till ${characters[charIndex].name}:</h4>`;
+                for (const key in questionSet) {
+                    const button = document.createElement('button');
+                    button.className = 'question-button';
+                    button.dataset.qa = key;
+                    button.textContent = questionSet[key].fråga;
+                    questionPanel.appendChild(button);
+                }
+                if (characters[charIndex].questionSets.length > 1) {
+                    const changeBtn = document.createElement('button');
+                    changeBtn.id = 'change-questions-btn';
+                    changeBtn.className = 'question-button';
+                    changeBtn.textContent = 'Fler frågor...';
+                    questionPanel.appendChild(changeBtn);
+                }
+            }
+
+            /**
+             * Visar den specifika karaktärscontainern i karusellen.
+             * @param {number} index - Index för karaktären som ska visas.
+             */
+            function showCharacter(index) {
+                document.querySelectorAll('.character-container').forEach((el, i) => {
+                    if (i === index) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                });
+            }
+
+            /** Renderar karusellen med alla karaktärer. */
+            function renderCarousel() {
+                characterDisplayArea.innerHTML = '';
+                characters.forEach((char, index) => {
+                    const container = document.createElement('div');
+                    container.className = 'character-container';
+                    container.id = `character-${index}`;
+
+                    const image = document.createElement('img');
+                    image.src = char.imageSrc;
+                    image.className = 'character-image';
+                    image.alt = `Bild på ${char.name} (${char.party})`;
+
+                    const button = document.createElement('button');
+                    button.className = 'character-chat-btn';
+                    button.style.backgroundColor = char.buttonColor;
+                    button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20,2H4A2,2,0,0,0,2,4V22l4-4H20a2,2,0,0,0,2-2V4A2,2,0,0,0,20,2ZM12,13H11V12h1Zm2-2H13V10h1Zm2,2H15V12h1Z"/></svg> <span>Chatta med ${char.name} (${char.party})</span>`;
+                    button.onclick = () => openChat(index);
+
+                    container.appendChild(image);
+                    container.appendChild(button);
+                    characterDisplayArea.appendChild(container);
+                });
+                showCharacter(activeCharacterIndex);
+            }
+
+            /** Byter till nästa karaktär i karusellen. */
+            function nextCharacter() {
+                activeCharacterIndex = (activeCharacterIndex + 1) % characters.length;
+                showCharacter(activeCharacterIndex);
+            }
+
+            /** Byter till föregående karaktär i karusellen. */
+            function prevCharacter() {
+                activeCharacterIndex = (activeCharacterIndex - 1 + characters.length) % characters.length;
+                showCharacter(activeCharacterIndex);
+            }
+
+            /**
+             * Hanterar klick på frågor i sidopanelen.
+             * @param {Event} event - Klickhändelsen.
+             */
+            function handlePanelClick(event) {
+                const button = event.target;
+                if (button.id === 'change-questions-btn') {
+                    currentQuestionSetIndex = (currentQuestionSetIndex + 1) % characters[activeCharacterIndex].questionSets.length;
+                    renderQuestions(activeCharacterIndex, currentQuestionSetIndex);
+                    messageInput.textContent = '';
+                    pendingMessage = null;
+                    updateSendButtonState();
+                    return;
+                }
+                if (button.classList.contains('question-button')) {
+                    if (button.disabled || button.classList.contains('used')) return;
+
+                    const key = button.dataset.qa;
+                    const currentSet = characters[activeCharacterIndex].questionSets[currentQuestionSetIndex];
+                    if (currentSet[key]) {
+                        const questionText = currentSet[key].fråga;
+                        messageInput.textContent = questionText;
+                        pendingMessage = {
+                            text: questionText,
+                            key: key
+                        };
+                        updateSendButtonState();
+                    }
+                }
+            }
+
+            /** Hanterar när användaren skickar ett meddelande via skicka-knappen. */
+            function handleSendClick() {
+                const text = messageInput.textContent.trim();
+                if (!text) return;
+
+                addMessage(text, 'user');
+
+                const currentSet = characters[activeCharacterIndex].questionSets[currentQuestionSetIndex];
+                const isPredefined = pendingMessage && pendingMessage.text === text;
+                const key = isPredefined ? pendingMessage.key : null;
+
+                if (isPredefined) {
+                    const originalButton = document.querySelector(`.question-button[data-qa="${key}"]`);
+                    if (originalButton) {
+                        originalButton.classList.add('used');
+                    }
+                }
+
+                messageInput.textContent = '';
+                pendingMessage = null;
+                updateSendButtonState();
+
+                document.querySelectorAll('.question-button').forEach(btn => btn.disabled = true);
+
+                setTimeout(() => {
+                    showTypingIndicator(true);
+                }, 600);
+
+                setTimeout(() => {
+                    showTypingIndicator(false);
+
+                    if (isPredefined) {
+                        addMessage(currentSet[key].svar, 'chat');
+                    } else {
+                        const randomAnswer = evasiveAnswers[Math.floor(Math.random() * evasiveAnswers.length)];
+                        addMessage(randomAnswer, 'chat');
+                    }
+                    document.querySelectorAll('.question-button:not(.used)').forEach(btn => btn.disabled = false);
+                }, 2000 + Math.random() * 1000);
+            }
+
+            /**
+             * Hanterar klick på den falska tangentbordets tangenter.
+             * @param {Event} event - Klickhändelsen.
+             */
+            function handleKeyPress(event) {
+                const key = event.target;
+                const action = key.dataset.key;
+                if (action === 'backspace') {
+                    messageInput.textContent = messageInput.textContent.slice(0, -1);
+                } else if (action === 'space') {
+                    messageInput.textContent += ' ';
+                } else if (key.textContent.length === 1) {
+                    messageInput.textContent += key.textContent;
+                }
+                pendingMessage = null;
+                updateSendButtonState();
+            }
+
+            messageInput.addEventListener('input', updateSendButtonState);
+
+            /** Öppnar karusell-vyn och döljer startknappen/informationsrutan. */
+            function openExperience() {
+                infoBoxOverlay.classList.add('hidden');
+                setTimeout(() => {
+                    infoBoxOverlay.style.display = 'none';
+                }, 400);
+                startBtn.classList.add('hidden');
+                carouselView.classList.remove('hidden');
+                closeBtn.classList.remove('hidden');
+            }
+
+            /** Döljer informationsrutan. */
+            function closeInfoBox() {
+                infoBoxOverlay.classList.add('hidden');
+                setTimeout(() => {
+                    infoBoxOverlay.style.display = 'none';
+                }, 400);
+            }
+
+            /**
+             * Öppnar chatt-vyn för den valda karaktären.
+             * @param {number} charIndex - Index för karaktären som chatten ska öppnas med.
+             */
+            function openChat(charIndex) {
+                activeCharacterIndex = charIndex;
+                currentQuestionSetIndex = 0;
+                carouselView.classList.add('hidden');
+                mainInterface.classList.remove('hidden');
+
+                const chatHeaderTitle = document.querySelector('#chat-header h3');
+                chatHeaderTitle.textContent = characters[activeCharacterIndex].name;
+
+                renderQuestions(activeCharacterIndex, currentQuestionSetIndex);
+
+                if (!chatHasStartedFor[activeCharacterIndex]) {
+                    messageList.innerHTML = '';
+                    showTypingIndicator(true);
+                    setTimeout(() => {
+                        showTypingIndicator(false);
+                        addMessage(characters[activeCharacterIndex].introMessage, 'chat');
+                        document.querySelectorAll('.question-button:not(.used)').forEach(btn => btn.disabled = false);
+                    }, 1500);
+                    chatHasStartedFor[activeCharacterIndex] = true;
+                } else {
+                    document.querySelectorAll('.question-button:not(.used)').forEach(btn => btn.disabled = false);
+                }
+                messageInput.textContent = '';
+                updateSendButtonState();
+            }
+
+            /** Stänger aktuell vy och återgår till föregående (chatt till karusell, karusell till startskärm). */
+            function closeCurrentView() {
+                if (!mainInterface.classList.contains('hidden')) {
+                    mainInterface.classList.add('hidden');
+                    carouselView.classList.remove('hidden');
+                    messageInput.textContent = '';
+                    pendingMessage = null;
+                    updateSendButtonState();
+                    document.querySelectorAll('.question-button').forEach(btn => {
+                        btn.classList.remove('used');
+                        btn.disabled = false;
+                    });
+                    chatHasStartedFor[activeCharacterIndex] = false;
+                } else {
+                    carouselView.classList.add('hidden');
+                    closeBtn.classList.add('hidden');
+                    startBtn.classList.remove('hidden');
+                    infoBoxOverlay.style.display = 'flex';
+                    setTimeout(() => {
+                        infoBoxOverlay.classList.remove('hidden');
+                    }, 10);
+                }
+            }
+
+            // Initial rendering och eventlyssnare
+            renderCarousel();
+            prevBtn.addEventListener('click', prevCharacter);
+            nextBtn.addEventListener('click', nextCharacter);
+            questionPanel.addEventListener('click', handlePanelClick);
+            sendBtn.addEventListener('click', handleSendClick);
+            keys.forEach(key => key.addEventListener('click', handleKeyPress));
+            startBtn.addEventListener('click', openExperience);
+            closeBtn.addEventListener('click', closeCurrentView);
+
+            // Eventlyssnare för att stänga informationsrutan genom att klicka utanför den
+            infoBoxOverlay.addEventListener('click', (event) => {
+                if (event.target === infoBoxOverlay) {
+                    closeInfoBox();
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
